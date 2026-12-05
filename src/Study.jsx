@@ -1,3 +1,4 @@
+import { toggleLesson } from './studyData'
 import { useState } from 'react'
 import { BookOpen, CalendarDays, Download, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react'
 import { CardHeading, CheckButton, Empty, Modal, PageHeader, Period } from './ui'
@@ -46,7 +47,7 @@ function StudyForm({ draft, day, close, save, remove }) {
     <form className="form-grid" onSubmit={submit}>
       <div className="form-split">
         <label>نوع برنامه<select {...field('kind')}><option value="study">مطالعه</option><option value="class">کلاس</option></select></label>
-        {!isClass && <label>نوع بازه<select {...field('mode')}><option value="fixed">فیکس</option><option value="floating">شناور</option></select></label>}
+        {!isClass && <label>نوع بازه<select {...field('mode')}><option value="fixed">ثابت</option><option value="floating">شناور</option></select></label>}
       </div>
       <label>عنوان<input autoFocus required maxLength={100} {...field('title')} /></label>
       <div className="form-split">
@@ -101,13 +102,7 @@ export default function Study({ data, today, calendarDay: day, setCalendarDay: s
         </div>
       </div>
       <CheckButton label={'انجام ' + item.title} checked={Boolean(item.done[key])}
-        onClick={() => update((state) => ({ ...state, study: state.study.map((entry) => {
-          if (entry.id !== item.id) return entry
-          const done = { ...entry.done }
-          if (done[key]) delete done[key]
-          else done[key] = true
-          return { ...entry, done }
-        }) }))} />
+        onClick={() => update(toggleLesson(item.id, key))} />
       <button className="icon-btn" type="button" aria-label={'ویرایش ' + item.title} onClick={() => setEditing(item)}><Pencil size={17} /></button>
     </li>
   }
@@ -124,7 +119,7 @@ export default function Study({ data, today, calendarDay: day, setCalendarDay: s
     <section className="card section-card study-panel">
       <CardHeading title="خط زمانی روز" detail={entries.length ? minutesLabel(entries.reduce((sum, item) => sum + studyDuration(item), 0)) + ' برنامه‌ریزی شده' : ''} icon={CalendarDays} />
       {overlap && <p className="error">ساعت بعضی از برنامه‌های این روز با هم هم‌پوشانی دارد.</p>}
-      {fixed.length ? <ol className="study-list timeline">{fixed.map(entry)}</ol> : <Empty>برای این روز کلاس یا بازهٔ فیکس ثبت نشده است.</Empty>}
+      {fixed.length ? <ol className="study-list timeline">{fixed.map(entry)}</ol> : <Empty>برای این روز کلاس یا بازهٔ ثابت ثبت نشده است.</Empty>}
     </section>
     <section className="card section-card study-panel">
       <CardHeading title="مطالعهٔ شناور" icon={BookOpen} />

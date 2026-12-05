@@ -144,7 +144,7 @@ function App() {
 
     <nav className="bottom-nav" style={{ '--tab-count': shownViews.length }} aria-label="بخش‌های برنامه">
       {shownViews.map(({ key, title, icon: Icon }) => <button key={key} type="button" aria-current={active === key ? 'page' : undefined} onClick={() => navigate(key)}>
-        <Icon size={22} strokeWidth={1.85} /><span>{title}</span>
+        <Icon size={22} strokeWidth={1.85} /><span aria-label={title}>{{ dashboard: 'امروز', habits: 'عادت', planner: 'هفته', finance: 'مالی', study: 'درس', calendar: 'تقویم' }[key]}</span>
       </button>)}
     </nav>
 

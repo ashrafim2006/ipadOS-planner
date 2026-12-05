@@ -8,7 +8,7 @@ export const validClock = (time) => typeof time === 'string' && /^(?:[01]\d|2[0-
 export const persianClock = (time) => time.replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit])
 
 const lunar = new Intl.DateTimeFormat('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' })
-export const lunarDate = (date) => lunar.format(date)
+export const lunarDate = (date) => lunar.formatToParts(date).filter(part => part.type !== 'era').map(part => part.value).join('').trim()
 
 export function occursOn(item, key) {
   if (item.date === key) return true
@@ -72,4 +72,13 @@ export function downloadStudyCalendar(items, day) {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+export function toggleLesson(id, key) {
+  return state => ({ ...state, study: state.study.map(entry => {
+    if (entry.id !== id) return entry
+    const done = { ...entry.done }
+    if (done[key]) delete done[key]
+    else done[key] = true
+    return { ...entry, done }
+  }) })
 }

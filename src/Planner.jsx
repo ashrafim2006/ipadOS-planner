@@ -11,7 +11,7 @@ const fields = [
 ]
 const blanks = { focus: '', reward: '', quote: '' }
 
-function TaskForm({ date, save, close }) {
+export function TaskForm({ date, save, close }) {
   const [title, setTitle] = useState('')
   const [minutes, setMinutes] = useState('')
   const [error, setError] = useState('')

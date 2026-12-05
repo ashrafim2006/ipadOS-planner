@@ -418,3 +418,11 @@
   .study-item-time { grid-column: 1 / -1; }
   .calendar-day .card-heading { align-items: start; flex-wrap: wrap; }
 }
+
+.activity-copy { display: grid; flex: 1; min-inline-size: 0; gap: 2px; }
+.activity-copy .activity-detail { display: block; }
+button.date-pill { min-height: 44px; }
+@media (pointer: coarse), (max-width: 768px) {
+  input:not([type=checkbox]), textarea, select { font-size: max(16px, 1rem) !important; }
+  .bottom-nav button { font-size: .76rem; }
+}
