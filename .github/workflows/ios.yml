@@ -1,0 +1,53 @@
+name: Raval iOS
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'public/icon-512.png', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-release
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode projects
+        run: |
+          brew install xcodegen
+          icon=ios/App/Assets.xcassets/AppIcon.appiconset
+          mkdir -p "$icon"
+          sips -z 1024 1024 public/icon-512.png --out "$icon/icon.png"
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$icon/Contents.json"
+          cp -R ios Personal
+          sed '/CODE_SIGN_ENTITLEMENTS:/d; /RavalGroup:/d; /    dependencies:/,$d' ios/project.yml > Personal/project.yml
+          (cd Personal && xcodegen generate)
+          (cd ios && xcodegen generate)
+          zip -qr Raval-Xcode.zip ios Personal
+      - name: Build device app and widgets
+        run: |
+          xcodebuild -quiet -project ios/Raval.xcodeproj -scheme Raval -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Raval.app Payload/
+          test -f Payload/Raval.app/PlugIns/RavalWidgets.appex/RavalWidgets
+          zip -qr Raval-unsigned.ipa Payload
+      - name: Launch personal edition on iPhone and iPad simulators
+        run: |
+          xcodebuild -quiet -project Personal/Raval.xcodeproj -scheme Raval -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=$(uname -m) build
+          for family in iPhone iPad; do
+            id=$(xcrun simctl list devices available -j | jq -r --arg family "$family" '[.devices[][] | select(.name|startswith($family))][0].udid')
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl install "$id" sim/Build/Products/Debug-iphonesimulator/Raval.app
+            pid=$(xcrun simctl launch "$id" com.ashrafim2006.raval | awk '{print $NF}')
+            sleep 4
+            kill -0 "$pid"
+            xcrun simctl shutdown "$id"
+          done
+      - name: Publish unsigned downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ios-1.0.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa --target "$GITHUB_SHA" --latest --title "روال برای آیفون و آیپد" --notes "فایل IPA بدون امضا است و مستقیم نصب نمی‌شود. پروژه Personal برای نصب شخصی با Xcode و پروژه ios برای امضا با ویجت‌هاست. راهنما در صفحه پروژه است."
