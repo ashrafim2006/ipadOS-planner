@@ -123,7 +123,7 @@ struct Lessons: View {
                 HStack {
                     Button {
                         if let i = store.plan.study?.firstIndex(where:{$0.id == lesson.id}) {
-                            store.plan.study?[i].done[key(day)] = lesson.done[key(day)] != true
+                            store.plan.study?[i].done[key(day)] = lesson.done[key(day)] == true ? nil : true
                         }
                     } label: {
                         Image(systemName:lesson.done[key(day)] == true ? "checkmark.circle.fill":"circle").font(.title2)
@@ -197,7 +197,10 @@ struct LessonEditor: View {
                 } else {
                     LabeledContent("دقیقه") { TextField("مدت",value:$item.minutes,format:.number).keyboardType(.numberPad) }
                 }
-                TextField("درس",text:$item.course)
+                TextField("درس",text:$item.course).onChange(of:item.mode) { _, mode in
+                    if mode == "fixed" && item.start.isEmpty { item.start = "16:00"; item.end = "17:00" }
+                    if item.minutes == 0 { item.minutes = 45 }
+                }
                 TextField("مدرس",text:$item.teacher)
                 TextField("مکان یا لینک",text:$item.location)
                 TextField("توضیح",text:$item.notes,axis:.vertical)

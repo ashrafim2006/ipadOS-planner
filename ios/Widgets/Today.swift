@@ -56,7 +56,16 @@ struct Tile: View {
     }
 }
 struct Daily: Widget {
-    var agenda: Bool
+    let agenda = true
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind:agenda ? "study":"today",provider:Provider()) { Tile(entry:$0,agenda:agenda) }
+            .configurationDisplayName(agenda ? "کلاس و مطالعه":"پیشرفت امروز")
+            .description(agenda ? "جلسه‌های باقی‌مانده امروز":"وضعیت کارها و عادت‌های امروز")
+            .supportedFamilies([.systemSmall,.systemMedium])
+    }
+}
+struct ProgressTile: Widget {
+    let agenda = false
     var body: some WidgetConfiguration {
         StaticConfiguration(kind:agenda ? "study":"today",provider:Provider()) { Tile(entry:$0,agenda:agenda) }
             .configurationDisplayName(agenda ? "کلاس و مطالعه":"پیشرفت امروز")
@@ -65,5 +74,5 @@ struct Daily: Widget {
     }
 }
 @main struct RavalWidgets: WidgetBundle {
-    var body: some Widget { Daily(agenda:true); Daily(agenda:false) }
+    var body: some Widget { Daily(); ProgressTile() }
 }

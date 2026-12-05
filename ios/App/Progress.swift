@@ -44,7 +44,7 @@ struct HabitCheck: View {
     var day: Date
     var body: some View {
         Toggle(habit.emoji+" "+habit.title,isOn:Binding(get:{store.plan.checks[habit.id]?[key(day)] == true},set:{
-            store.plan.checks[habit.id,default:[:]][key(day)] = $0
+            store.plan.checks[habit.id,default:[:]][key(day)] = $0 ? true : nil
         })).disabled(key(day)<habit.start || key(day)>key(Date()))
     }
 }
@@ -73,7 +73,7 @@ struct HabitsScreen: View {
                         HStack {
                             ForEach(days,id:\.self) { d in
                                 Button(label(d,"d")) {
-                                    store.plan.checks[h.id,default:[:]][key(d)] = count(store.plan,h,[d]) == 0
+                                    store.plan.checks[h.id,default:[:]][key(d)] = count(store.plan,h,[d]) == 0 ? true : nil
                                 }
                                 .frame(width:44,height:44)
                                 .background(count(store.plan,h,[d]) == 1 ? Color.mint.opacity(0.4) : Color.gray.opacity(0.1),in:Circle())
@@ -100,7 +100,7 @@ struct HabitEditor: View {
             Button("ذخیره") {
                 store.plan.habits = store.plan.habits.filter{$0.id != item.id} + [item]
                 dismiss()
-            }.disabled(item.title.trimmingCharacters(in:.whitespaces).isEmpty || item.emoji.isEmpty)
+            }.disabled(item.title.trimmingCharacters(in:.whitespaces).isEmpty || item.emoji.trimmingCharacters(in:.whitespaces).isEmpty)
             if store.plan.habits.contains(where:{$0.id == item.id}) {
                 Button("حذف",role:.destructive) { deleting = true }
             }
