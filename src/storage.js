@@ -1,4 +1,5 @@
 import { dateKey, fromKey, parseInteger, categories, seed } from './data.js'
+import { defaultTabs, tabKeys, validClock } from './studyData.js'
 
 export const storageKey = 'roozan.planner.v1'
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -8,9 +9,25 @@ const validId = (value) => typeof value === 'string' && /^[a-zA-Z0-9_-]+$/.test(
 const validInt = (value, min, max) => typeof value === 'number' && parseInteger(value, min, max) !== null
 const entries = (list, check) => Array.isArray(list) && list.every((item) => object(item) && validId(item.id) && check(item)) &&
   new Set(list.map(({ id }) => id)).size === list.length
+const validTabs = (tabs) => Array.isArray(tabs) && tabs.length === tabKeys.length &&
+  tabs.every((tab) => object(tab) && tabKeys.includes(tab.key) && typeof tab.enabled === 'boolean') &&
+  new Set(tabs.map(({ key }) => key)).size === tabKeys.length && tabs.some(({ enabled }) => enabled)
+
+const validStudy = (item) => filled(item.title) && validDate(item.date) &&
+  (item.until === '' || (validDate(item.until) && item.until >= item.date)) &&
+  ['study', 'class'].includes(item.kind) &&
+  (item.mode === 'fixed' ? validClock(item.start) && validClock(item.end) && item.end > item.start
+    : item.mode === 'floating' && item.kind === 'study' && validInt(item.minutes, 1, 1440)) &&
+  ['course', 'teacher', 'location', 'notes'].every((key) => typeof item[key] === 'string') &&
+  object(item.done) && Object.entries(item.done).every(([day, value]) => validDate(day) && value === true)
+
+export function withStudyDefaults(data) {
+  return { study: [], tabs: defaultTabs(), ...data }
+}
 
 export function validate(data) {
   return object(data) && data.version === 1 && ['system', 'light', 'dark'].includes(data.theme) &&
+    (data.study === undefined || entries(data.study, validStudy)) && (data.tabs === undefined || validTabs(data.tabs)) &&
     entries(data.habits, (habit) => filled(habit.title) && filled(habit.emoji) && validDate(habit.start) && validInt(habit.target, 1, 31)) &&
     object(data.checks) && Object.entries(data.checks).every(([key, days]) =>
       data.habits.some(({ id }) => id === key) && object(days) &&
@@ -30,14 +47,14 @@ export function validate(data) {
 export function load(today) {
   try {
     const raw = localStorage.getItem(storageKey)
-    if (raw === null) return { data: seed(today), protected: false }
+    if (raw === null) return { data: withStudyDefaults(seed(today)), protected: false }
     const data = JSON.parse(raw)
-    if (validate(data)) return { data, protected: false }
+    if (validate(data)) return { data: withStudyDefaults(data), protected: false }
   } catch {
     // Keep an unreadable backup untouched until the user imports a valid replacement.
   }
   return {
     protected: true,
-    data: { version: 1, theme: 'system', habits: [], checks: {}, tasks: [], transactions: [], notes: [], weeks: {}, sessions: [], timer: null },
+    data: withStudyDefaults({ version: 1, theme: 'system', habits: [], checks: {}, tasks: [], transactions: [], notes: [], weeks: {}, sessions: [], timer: null }),
   }
 }

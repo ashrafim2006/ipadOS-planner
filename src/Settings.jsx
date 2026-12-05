@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
-import { Download, HardDrive, Moon, Smartphone, Sun, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, Download, HardDrive, Moon, Smartphone, Sun, Upload } from 'lucide-react'
 import { dateKey } from './data'
 import { validate } from './storage'
 import { Modal } from './ui'
 
-export default function Settings({ data, today, update, replace, close }) {
+export default function Settings({ data, views, today, update, replace, close }) {
   const fileInput = useRef(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState(false)
@@ -36,11 +36,36 @@ export default function Settings({ data, today, update, replace, close }) {
     }
   }
 
+  function moveTab(index, offset) {
+    update((state) => {
+      const tabs = [...state.tabs]
+      const [tab] = tabs.splice(index, 1)
+      tabs.splice(index + offset, 0, tab)
+      return { ...state, tabs }
+    })
+  }
+
   return <Modal title="تنظیمات" onClose={close}>
     <div className="settings-group">
       <h3>ظاهر برنامه</h3>
       <div className="segmented">{[['system', 'دستگاه', Smartphone], ['light', 'روشن', Sun], ['dark', 'تیره', Moon]].map(([theme, title, Icon]) =>
         <button key={theme} type="button" aria-pressed={data.theme === theme} onClick={() => update((state) => ({ ...state, theme }))}><Icon size={17} />{title}</button>)}</div>
+    </div>
+    <div className="settings-group">
+      <h3>تب‌های برنامه</h3>
+      <p>تب‌های دلخواهت را روشن کن و ترتیبشان را در نوار برنامه تغییر بده.</p>
+      <ul className="tab-settings">
+        {data.tabs.map(({ key, enabled }, index) => {
+          const { title } = views.find((view) => view.key === key)
+          return <li key={key}>
+            <label><input type="checkbox" checked={enabled} disabled={enabled && data.tabs.filter((tab) => tab.enabled).length === 1}
+              onChange={() => update((state) => ({ ...state, tabs: state.tabs.map((tab) => tab.key === key ? { ...tab, enabled: !tab.enabled } : tab) }))} />
+              {title}</label>
+            <button type="button" className="icon-btn" disabled={index === 0} onClick={() => moveTab(index, -1)} aria-label={'بالا بردن ' + title}><ArrowUp size={17} /></button>
+            <button type="button" className="icon-btn" disabled={index === data.tabs.length - 1} onClick={() => moveTab(index, 1)} aria-label={'پایین بردن ' + title}><ArrowDown size={17} /></button>
+          </li>
+        })}
+      </ul>
     </div>
     <div className="settings-group">
       <h3><HardDrive size={19} /> پشتیبان‌گیری</h3>

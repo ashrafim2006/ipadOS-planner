@@ -2,7 +2,7 @@ import { CalendarCheck, CalendarDays, CircleCheckBig, Clock3, Flame, ListTodo, N
 import { AddLine, CardHeading, CheckButton, Empty, Metric, PageHeader, Ring, TextLink } from './ui'
 import { completion, dateKey, fa, finances, fullDate, habitDone, id, monthlyProgress, monthInfo, percent, streaks, weekDates } from './data'
 
-export default function Dashboard({ data, today, update, toggleHabit, navigate }) {
+export default function Dashboard({ data, today, update, toggleHabit, navigate, visibleTabs }) {
   const key = dateKey(today)
   const month = monthInfo(today)
   const progress = monthlyProgress(data, month)
@@ -30,7 +30,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate }
         <span className="hero-label"><Sparkles size={16} /> پیشرفت ماهانه</span>
         <h2>پیشرفت عادت‌ها و هدف‌ها</h2>
         <p>در {month.label}، {fa(progress.done)} مورد از {fa(progress.total)} مورد برنامه‌ریزی‌شده تکمیل شده است.</p>
-        <button type="button" className="hero-link" onClick={() => navigate('habits')}><Target size={17} /> مشاهده عادت‌ها</button>
+        {visibleTabs.includes('habits') && <button type="button" className="hero-link" onClick={() => navigate('habits')}><Target size={17} /> مشاهده عادت‌ها</button>}
       </div>
       <div className="hero-graphic">
         <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
@@ -51,7 +51,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate }
     <div className="dashboard-grid">
       <section className="card section-card">
         <CardHeading title="برنامه امروز" detail={fa(done) + ' از ' + fa(entries.length) + ' مورد انجام شده'} icon={CalendarCheck}
-          action={<TextLink onClick={() => navigate('planner')}>برنامه هفتگی</TextLink>} />
+          action={visibleTabs.includes('planner') && <TextLink onClick={() => navigate('planner')}>برنامه هفتگی</TextLink>} />
         <div className="today-progress" aria-hidden="true"><span style={{ width: completion(done, entries.length) + '%' }} /></div>
         <div className="activity-list">
           {entries.length === 0 && <Empty>برای امروز کاری یا عادتی ثبت نشده است.</Empty>}
