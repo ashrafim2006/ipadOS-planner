@@ -35,6 +35,26 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Raval.app Payload/
           test -f Payload/Raval.app/PlugIns/RavalWidgets.appex/RavalWidgets
           zip -qr Raval-unsigned.ipa Payload
+      - name: Verify the packaged IPA
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from zipfile import ZipFile
+
+          with ZipFile("Raval-unsigned.ipa") as ipa:
+              assert ipa.testzip() is None
+              app = "Payload/Raval.app/"
+              info = plistlib.loads(ipa.read(app + "Info.plist"))
+              assert info["CFBundleShortVersionString"] == "1.1.1"
+              assert info["CFBundleVersion"] == "3"
+              assert set(info["UIDeviceFamily"]) == {1, 2}
+              assert ipa.getinfo(app + "Brand.png").file_size > 0
+              assert ipa.getinfo(app + "PlugIns/RavalWidgets.appex/RavalWidgets").file_size > 0
+              app_binary = ipa.read(app + info["CFBundleExecutable"])
+              for label in ("مدیریت و برنامه ریزی شخصی", "ساخته شده توسط محمد اشرفی"):
+                  assert label.encode() in app_binary, label
+          PY
+          shasum -a 256 Raval-unsigned.ipa | tee Raval-unsigned.ipa.sha256
       - name: Launch personal edition on iPhone and iPad simulators
         run: |
           xcodebuild -quiet -project Personal/Raval.xcodeproj -scheme Raval -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=$(uname -m) build
@@ -51,4 +71,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "ios-1.1.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa --target "$GITHUB_SHA" --latest --title "روال برای آیفون و آیپد" --notes "فایل IPA بدون امضا است و مستقیم نصب نمی‌شود. پروژه Personal برای نصب شخصی با Xcode و پروژه ios برای امضا با ویجت‌هاست. راهنما در صفحه پروژه است."
+          gh release create "ios-1.1.1-build.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa Raval-unsigned.ipa.sha256 --target "$GITHUB_SHA" --latest --title "روال ۱.۱.۱ برای آیفون و آیپد" --notes "زیرعنوان «مدیریت و برنامه ریزی شخصی» و نام سازنده به صفحهٔ امروز اضافه شدند. این ساخت شامل محور افقی ساعت‌بندی‌شده برای کار و کلاس، پیگیری هفتگی عادت‌ها، نمودار ماهانهٔ یک‌پارچه و آیکن سبز جدید است. فایل IPA بدون امضا است. پروژهٔ Personal برای نصب شخصی با Xcode و پروژهٔ ios برای امضای نسخهٔ دارای ویجت‌هاست."

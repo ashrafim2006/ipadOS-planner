@@ -217,9 +217,18 @@ struct FocusScreen: View {
 
 struct Brand: View {
     var body: some View {
-        VStack {
+        VStack(spacing: 5) {
             Image("Brand").resizable().frame(width:40,height:40).clipShape(RoundedRectangle(cornerRadius:12))
-            Link("ساخته شده توسط محمد اشرفی",destination:URL(string:"https://github.com/ashrafim2006")!).font(.caption)
-        }.padding(6)
+            Text("روال").font(.title2.bold())
+            Text("مدیریت و برنامه ریزی شخصی").font(.subheadline).foregroundStyle(.secondary)
+        }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 8)
+    }
+}
+
+struct CreatorCredit: View {
+    var body: some View {
+        Link("ساخته شده توسط محمد اشرفی", destination: URL(string: "https://github.com/ashrafim2006")!)
+            .font(.footnote)
+            .frame(maxWidth: .infinity, minHeight: 44)
     }
 }

@@ -12,6 +12,7 @@ struct TodayScreen: View {
             let done = habits.reduce(0) { $0 + min(goal($1,days),count(store.plan,$1,days)) }
             let focus = store.plan.sessions.filter { $0.date >= key(weekStart(day)) && $0.date <= key(day) }.reduce(0){ $0 + $1.minutes }
             Form {
+                Section { Brand() }
                 Section {
                     HStack(spacing:20) {
                         Gauge(value:Double(done)/Double(max(1,target))) {
@@ -30,6 +31,7 @@ struct TodayScreen: View {
                 Items(items:$store.plan.tasks,date:key(day))
                 Section("عادت‌های امروز") { NavigationLink("مدیریت و افزودن عادت") { HabitHome() }; ForEach(habits) { HabitCheck(habit:$0,day:day) } }
                 Items(items:$store.plan.notes)
+                Section { CreatorCredit() }
             }
         }
     }
