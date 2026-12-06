@@ -56,7 +56,7 @@ export default function Planner({ data, today, update, visibleTabs, calendarDay:
     <PageHeader title="برنامه‌ریز هفتگی" description="برای هر روز وقت بگذار و کارهای انجام‌شده را علامت بزن.">
       <Period label={shortDate(dates[0]) + ' تا ' + shortDate(dates[6])}
         previous={() => setSelected(addDays(selected, -7))} next={() => setSelected(addDays(selected, 7))} />
-    </PageHeader>
+    <button className="secondary" onClick={()=>setSelected(today)}>امروز</button></PageHeader>
     <details><summary>تمرکز و پاداش هفته</summary><div className="weekly-focus">
       {fields.map(({ key: field, title, placeholder, icon: Icon, tone }) => <label className="card focus-field" key={field}>
         <span className={'metric-icon ' + tone}><Icon size={20} /></span>

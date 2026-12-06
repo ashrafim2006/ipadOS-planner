@@ -75,22 +75,6 @@ export function Ring({ value, color = '#8b74e8', track = 'var(--track)', size = 
   </div>
 }
 
-export function ExpenseRing({ data, total, active, onActive }) {
-  return <div className="expense-ring">
-    <ResponsiveContainer width="100%" height="100%">
-      <PieChart>
-        <Pie data={data.length ? data : [{ name: 'هزینه‌ها', value: 1, fill: 'var(--track)' }]}
-          dataKey="value" nameKey="name" innerRadius="69%" outerRadius="92%" paddingAngle={data.length > 1 ? 3 : 0}
-          stroke="none" cornerRadius={4} isAnimationActive={false}
-          onClick={(_, index) => data.length && onActive(active === index ? null : index)}>
-          {data.map(({ fill, name }, index) => <Cell key={name} fill={fill} opacity={active === null || active === index ? 1 : .35} />)}
-        </Pie>
-        {data.length > 0 && <Tooltip formatter={(value) => fa(value) + ' تومان'} contentStyle={tooltipStyle} />}
-      </PieChart>
-    </ResponsiveContainer>
-    <div className="ring-center expense-center"><span>{data[active]?.name ?? 'کل هزینه‌ها'}</span><strong>{fa(data[active]?.value ?? total)}</strong><small>تومان</small></div>
-  </div>
-}
 
 export const tooltipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--ink)' }
 export const axisStyle = { fill: 'var(--muted)', fontSize: 12 }

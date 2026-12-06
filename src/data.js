@@ -133,20 +133,6 @@ export function streaks(state, today) {
   return { best, current: [limit, dateKey(addDays(today, -1))].includes(previous) ? run : 0 }
 }
 
-export function finances(state, month) {
-  const transactions = state.transactions.filter((item) => belongs(item.date, month))
-  const breakdown = categories.map((name, index) => ({ name, fill: colors[index], value: 0 }))
-  let income = 0
-  let expense = 0
-  for (const item of transactions) {
-    if (item.type === 'income') income += item.amount
-    else {
-      expense += item.amount
-      breakdown.find(({ name }) => name === item.category).value += item.amount
-    }
-  }
-  return { transactions, income, expense, savings: income - expense, breakdown: breakdown.filter(({ value }) => value) }
-}
 
 export function seed(today) {
   const month = monthInfo(today)

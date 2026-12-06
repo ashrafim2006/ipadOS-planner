@@ -59,7 +59,7 @@ struct HabitsScreen: View {
             DayPicker(day:$day)
             WeekStrip(day:$day)
             Section("تعداد عادت‌های انجام‌شده") {
-                Chart(days,id:\.self) { d in
+                Chart(days.filter{key($0)<=key(Date())},id:\.self) { d in
                     AreaMark(x:.value("روز",persian.component(.day,from:d)),y:.value("تعداد",store.plan.habits.reduce(0){$0 + count(store.plan,$1,[d])}))
                         .interpolationMethod(.monotone).foregroundStyle(Color.purple.gradient)
                 }.frame(height:150)

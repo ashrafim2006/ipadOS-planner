@@ -54,7 +54,7 @@ export default function Habits({ data, today, update, toggleHabit }) {
   const daily = days.map((date, index) => {
     const eligible = date ? habits.filter((habit) => habit.start <= dateKey(date)) : []
     const checked = date ? eligible.filter((habit) => habitDone(data, habit.id, dateKey(date))).length : 0
-    return { day: index + 1, progress: date ? Math.round(completion(checked, eligible.length)) : null }
+    return { day: index + 1, progress: dateKey(date)<=todayKey && eligible.length ? Math.round(completion(checked, eligible.length)) : null }
   })
   return <>
     <PageHeader title="ردیاب عادت‌ها" description="عادت‌هایت را ثبت کن و روند پیشرفتت را ببین.">
@@ -87,7 +87,7 @@ export default function Habits({ data, today, update, toggleHabit }) {
               <XAxis reversed dataKey="day" ticks={[1, 5, 10, 15, 20, 25, days.length]} tickFormatter={fa} tick={axisStyle} axisLine={false} tickLine={false} />
               <YAxis orientation="right" width={48} domain={[0, 100]} tickFormatter={percent} tick={axisStyle} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={(day) => 'روز ' + fa(day)} formatter={(value) => [percent(value), 'پیشرفت']} contentStyle={tooltipStyle} />
-              <Area type="monotone" dataKey="progress" stroke="#ad73cf" strokeWidth={3} fill="url(#habit-area-fill)" isAnimationActive={false} />
+              <Area dot={{r:2}} type="monotone" dataKey="progress" stroke="#ad73cf" strokeWidth={3} fill="url(#habit-area-fill)" isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

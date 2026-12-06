@@ -23,6 +23,7 @@ struct Items: View {
     var date: String?
     @State private var title = ""
     @State private var minutes = 30
+    @State private var editing: Item?
     @State private var timed = false
     @State private var start = Date()
     var offset:Int { persian.component(.hour,from:start)*60 + persian.component(.minute,from:start) }
@@ -30,8 +31,10 @@ struct Items: View {
         Section(date == nil ? "یادداشت‌ها" : "کارها") {
             ForEach($items) { $item in
                 if item.date == date {
+                    HStack {
                     Toggle((item.start?.isEmpty == false ? timeLabel(item.start ?? "")+" · " : "") + item.title + (item.minutes.map { " · \(number($0)) دقیقه" } ?? ""), isOn: $item.done)
-                        .swipeActions { Button("حذف", role:.destructive) { let id = item.id; items.removeAll { $0.id == id } } }
+                    if date != nil { Button("ویرایش",systemImage:"pencil"){ editing = item }.labelStyle(.iconOnly).buttonStyle(.borderless).frame(width:44,height:44) }
+                    }.swipeActions { Button("حذف", role:.destructive) { let id = item.id; items.removeAll { $0.id == id } } }
                 }
             }
             TextField("عنوان جدید",text:$title)
@@ -48,6 +51,33 @@ struct Items: View {
                     title = ""
                 }.disabled(!(1...1440).contains(minutes) || (timed && minutes > 1440-offset))
             }
+        }.sheet(item:$editing) { entry in
+            TaskEditor(item:entry) { updated in
+                if let i = items.firstIndex(where:{$0.id == updated.id}) { items[i] = updated }
+            }
+        }
+    }
+}
+
+struct TaskEditor:View {
+    @Environment(\.dismiss) var dismiss
+    @State var item:Item
+    var save:(Item)->Void
+    var body:some View {
+        let timed = item.start?.isEmpty == false
+        let limit = 1440-(timed ? minute(item.start ?? "") : 0)
+        Form {
+            TextField("عنوان",text:$item.title)
+            LabeledContent("دقیقه") { TextField("مدت",value:Binding(get:{item.minutes ?? 30},set:{item.minutes = $0}),format:.number).keyboardType(.numberPad) }
+            Toggle("ساعت مشخص",isOn:Binding(get:{timed},set:{item.start = $0 ? "09:00" : nil}))
+            if timed {
+                DatePicker("شروع",selection:Binding(get:{at(dateOf(item.date ?? ""),item.start ?? "09:00")},set:{
+                    item.start = clock(persian.component(.hour,from:$0)*60 + persian.component(.minute,from:$0))
+                }),displayedComponents:.hourAndMinute)
+            }
+            if (item.minutes ?? 0)>limit { Text("پایان باید در همین روز باشد.") }
+            Button("ذخیره"){ save(item); dismiss() }.disabled(item.title.trimmingCharacters(in:.whitespaces).isEmpty || !(1...limit).contains(item.minutes ?? 0))
+            Button("لغو"){ dismiss() }
         }
     }
 }

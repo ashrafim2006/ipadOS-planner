@@ -4,7 +4,7 @@ import { TaskForm } from './Planner'
 import { occursOn, persianClock, toggleLesson } from './studyData'
 import { CalendarCheck, CalendarDays, CircleCheckBig, Clock3, Flame, ListTodo, NotebookPen, Sparkles, Target, Trash2, Trophy, Wallet } from 'lucide-react'
 import { AddLine, CardHeading, CheckButton, Empty, Metric, PageHeader, Ring, TextLink } from './ui'
-import { completion, dateKey, fa, finances, fullDate, habitDone, id, monthlyProgress, monthInfo, percent, streaks, weekDates } from './data'
+import { completion, dateKey, fa, fullDate, habitDone, id, monthlyProgress, monthInfo, percent, streaks, weekDates } from './data'
 
 export default function Dashboard({ data, today, update, toggleHabit, navigate, visibleTabs, setCalendarDay }) {
   const [adding, setAdding] = useState(false)
@@ -42,7 +42,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate, 
         <span className="hero-label"><Sparkles size={16} /> پیشرفت ماهانه</span>
         <h2>پیشرفت عادت‌ها و هدف‌ها</h2>
         <p>در {month.label}، {fa(progress.done)} مورد از {fa(progress.total)} مورد برنامه‌ریزی‌شده تکمیل شده است.</p>
-        {visibleTabs.includes('habits') && <button type="button" className="hero-link" onClick={() => navigate('habits')}><Target size={17} /> مشاهده عادت‌ها</button>}
+        {visibleTabs.includes('habits') && <button type="button" className="hero-link" onClick={() => navigate('habits')}><Target size={17} /> مدیریت و افزودن عادت</button>}
       </div>
       <div className="hero-graphic">
         <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
@@ -63,7 +63,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate, 
     <div className="dashboard-grid">
       <section className="card section-card">
         <CardHeading title="برنامه امروز" detail={fa(done) + ' از ' + fa(entries.length) + ' مورد انجام شده'} icon={CalendarCheck}
-          action={visibleTabs.includes('planner') && <TextLink onClick={() => navigate('planner')}>برنامه هفتگی</TextLink>} />
+          action={visibleTabs.includes('planner') && <TextLink onClick={() => {setCalendarDay(today); navigate('planner')}}>برنامه هفتگی</TextLink>} />
         <div className="today-progress" aria-hidden="true"><span style={{ width: completion(done, entries.length) + '%' }} /></div>
         {visibleTabs.includes('planner') && <button className="date-pill" onClick={() => setAdding(true)}><Plus size={18} />افزودن کار امروز</button>}
         {adding && <TaskForm date={{key, name:'امروز'}} close={() => setAdding(false)} save={task => {
