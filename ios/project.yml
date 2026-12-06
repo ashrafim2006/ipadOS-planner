@@ -23,6 +23,8 @@ targets:
       path: AppInfo.plist
       properties:
         CFBundleDisplayName: روال
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: fa
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -43,6 +45,8 @@ targets:
       path: WidgetInfo.plist
       properties:
         CFBundleDisplayName: روال
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RavalGroup: group.$(RAVAL_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
