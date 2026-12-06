@@ -55,7 +55,13 @@ jobs:
                   assert label.encode() in app_binary, label
           PY
           shasum -a 256 Raval-unsigned.ipa | tee Raval-unsigned.ipa.sha256
+      - name: Publish unsigned downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ios-1.1.1-build.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa Raval-unsigned.ipa.sha256 --target "$GITHUB_SHA" --latest --title "روال ۱.۱.۱ برای آیفون و آیپد" --notes "زیرعنوان «مدیریت و برنامه ریزی شخصی» و نام سازنده به صفحهٔ امروز اضافه شدند. این ساخت شامل محور افقی ساعت‌بندی‌شده برای کار و کلاس، پیگیری هفتگی عادت‌ها، نمودار ماهانهٔ یک‌پارچه و آیکن سبز جدید است. فایل IPA بدون امضا است. پروژهٔ Personal برای نصب شخصی با Xcode و پروژهٔ ios برای امضای نسخهٔ دارای ویجت‌هاست."
       - name: Launch personal edition on iPhone and iPad simulators
+        timeout-minutes: 8
         run: |
           xcodebuild -quiet -project Personal/Raval.xcodeproj -scheme Raval -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=$(uname -m) build
           for family in iPhone iPad; do
@@ -67,8 +73,3 @@ jobs:
             kill -0 "$pid"
             xcrun simctl shutdown "$id"
           done
-      - name: Publish unsigned downloads
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "ios-1.1.1-build.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa Raval-unsigned.ipa.sha256 --target "$GITHUB_SHA" --latest --title "روال ۱.۱.۱ برای آیفون و آیپد" --notes "زیرعنوان «مدیریت و برنامه ریزی شخصی» و نام سازنده به صفحهٔ امروز اضافه شدند. این ساخت شامل محور افقی ساعت‌بندی‌شده برای کار و کلاس، پیگیری هفتگی عادت‌ها، نمودار ماهانهٔ یک‌پارچه و آیکن سبز جدید است. فایل IPA بدون امضا است. پروژهٔ Personal برای نصب شخصی با Xcode و پروژهٔ ios برای امضای نسخهٔ دارای ویجت‌هاست."
