@@ -41,14 +41,15 @@ struct Tab: Codable, Identifiable {
     var key: String
     var enabled = true
     var id: String { key }
-    static let names = ["dashboard":"امروز", "planner":"برنامه هفتگی", "study":"برنامه درسی", "calendar":"تقویم سالانه", "habits":"عادت‌ها", "finance":"مدیریت مالی"]
-    static let defaults = ["dashboard","study","planner","calendar","habits","finance"].map { Tab(key: $0) }
+    static let names = ["dashboard":"امروز", "planner":"برنامه هفتگی", "study":"برنامه درسی", "calendar":"تقویم سالانه", "habits":"عادت‌ها"]
+    static let defaults = ["dashboard","study","planner","calendar","habits"].map { Tab(key: $0) }
 }
 struct Item: Codable, Identifiable {
     var id = UUID().uuidString
     var title = ""
     var date: String?
     var minutes: Int?
+    var start: String?
     var done = false
 }
 struct Habit: Codable, Identifiable {
@@ -135,6 +136,10 @@ struct Plan: Codable {
     }
     static func read(_ raw: Data) throws -> Plan {
         var p = try JSONDecoder().decode(Plan.self, from: raw)
+        if p.tabs?.contains(where:{$0.key == "finance"}) == true {
+            p.tabs?.removeAll{$0.key == "finance"}
+            if p.visible.isEmpty, let i = p.tabs?.firstIndex(where:{$0.key == "dashboard"}) { p.tabs?[i].enabled = true }
+        }
         p.tabs = p.tabs ?? Tab.defaults
         p.study = p.study ?? []
         func valid(_ d: String) -> Bool { key(dateOf(d)) == d }
@@ -148,6 +153,10 @@ struct Plan: Codable {
               ids(p.tasks.map(\.id)), ids(p.notes.map(\.id)), ids(p.habits.map(\.id)),
               ids(p.transactions.map(\.id)), ids(p.study!.map(\.id)), ids(p.sessions.map(\.id)),
               p.tasks.allSatisfy({ valid($0.date ?? "") && (1...1440).contains($0.minutes ?? 0) && !$0.title.isEmpty }),
+              p.tasks.allSatisfy({ t in
+                  guard let s = t.start, !s.isEmpty else { return true }
+                  return minute(s) >= 0 && clock(minute(s)) == s && minute(s) + (t.minutes ?? 0) <= 1440
+              }),
               p.notes.allSatisfy({ !$0.title.isEmpty }),
               p.habits.allSatisfy({ valid($0.start) && (1...31).contains($0.target) && !$0.title.isEmpty && !$0.emoji.isEmpty }),
               p.transactions.allSatisfy({ valid($0.date) && (1...1_000_000_000_000).contains($0.amount) && Transaction.categories.contains($0.category) && ["income","expense"].contains($0.type) && !$0.title.isEmpty }),

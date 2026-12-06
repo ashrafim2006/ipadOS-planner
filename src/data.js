@@ -173,18 +173,7 @@ export function seed(today) {
       : [[titles[index], 30 + index * 10, date < today], ['مرور یادداشت‌ها', 20, date < today && index % 2 === 0]]
     return items.map(([title, minutes, done], order) => ({ id: 'task-' + index + '-' + order, title, minutes, done, date: dateString }))
   })
-  const transactions = [
-    ['حقوق ماهانه', 'income', 'سایر', 32000000, 0],
-    ['اجاره خانه', 'expense', 'مسکن', 12000000, 0],
-    ['خرید مواد غذایی', 'expense', 'خوراک', 2450000, 3],
-    ['باشگاه', 'expense', 'سلامت', 1750000, 5],
-    ['شارژ کارت حمل‌ونقل', 'expense', 'رفت‌وآمد', 780000, 6],
-    ['کتاب و لوازم تحریر', 'expense', 'خرید', 920000, 8],
-    ['کافه با دوستان', 'expense', 'تفریح', 420000, 10],
-  ].map(([title, type, category, amount, offset], index) => ({
-    id: 'txn-' + index, title, type, category, amount,
-    date: dateKey(month.days[Math.min(offset, persianParts(today).day - 1)]),
-  }))
+  const transactions = []
   return {
     version: 1, theme: 'system', habits, checks, tasks, transactions,
     notes: [

@@ -2,7 +2,7 @@ name: Raval iOS
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'public/icon-512.png', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'public/raval-1024.png', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,8 +20,9 @@ jobs:
           brew install xcodegen
           icon=ios/App/Assets.xcassets/AppIcon.appiconset
           mkdir -p "$icon"
-          sips -z 1024 1024 public/icon-512.png --out "$icon/icon.png"
+          sips -z 1024 1024 public/raval-1024.png --out "$icon/icon.png"
           echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$icon/Contents.json"
+          cp public/raval-192.png ios/App/Brand.png
           cp -R ios Personal
           sed '/CODE_SIGN_ENTITLEMENTS:/d; /RavalGroup:/d; /    dependencies:/,$d' ios/project.yml > Personal/project.yml
           (cd Personal && xcodegen generate)
@@ -50,4 +51,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "ios-1.0.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa --target "$GITHUB_SHA" --latest --title "روال برای آیفون و آیپد" --notes "فایل IPA بدون امضا است و مستقیم نصب نمی‌شود. پروژه Personal برای نصب شخصی با Xcode و پروژه ios برای امضا با ویجت‌هاست. راهنما در صفحه پروژه است."
+          gh release create "ios-1.1.$GITHUB_RUN_NUMBER" Raval-Xcode.zip Raval-unsigned.ipa --target "$GITHUB_SHA" --latest --title "روال برای آیفون و آیپد" --notes "فایل IPA بدون امضا است و مستقیم نصب نمی‌شود. پروژه Personal برای نصب شخصی با Xcode و پروژه ios برای امضا با ویجت‌هاست. راهنما در صفحه پروژه است."

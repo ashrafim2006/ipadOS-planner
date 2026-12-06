@@ -22,17 +22,18 @@ const validStudy = (item) => filled(item.title) && validDate(item.date) &&
   object(item.done) && Object.entries(item.done).every(([day, value]) => validDate(day) && value === true)
 
 export function withStudyDefaults(data) {
-  return { study: [], tabs: defaultTabs(), ...data }
+  const tabs = (data.tabs ?? defaultTabs()).filter(t => t.key !== 'finance')
+  return { study: [], ...data, tabs: tabs.some(t => t.enabled) ? tabs : tabs.map(t => ({...t, enabled:t.key === 'dashboard'})) }
 }
 
 export function validate(data) {
   return object(data) && data.version === 1 && ['system', 'light', 'dark'].includes(data.theme) &&
-    (data.study === undefined || entries(data.study, validStudy)) && (data.tabs === undefined || validTabs(data.tabs)) &&
+    (data.study === undefined || entries(data.study, validStudy)) && (data.tabs === undefined || validTabs(data.tabs) || (Array.isArray(data.tabs) && data.tabs.length === 6 && data.tabs.every(object) && validTabs(withStudyDefaults(data).tabs))) &&
     entries(data.habits, (habit) => filled(habit.title) && filled(habit.emoji) && validDate(habit.start) && validInt(habit.target, 1, 31)) &&
     object(data.checks) && Object.entries(data.checks).every(([key, days]) =>
       data.habits.some(({ id }) => id === key) && object(days) &&
       Object.entries(days).every(([date, value]) => validDate(date) && value === true)) &&
-    entries(data.tasks, (task) => filled(task.title) && validDate(task.date) && validInt(task.minutes, 1, 1440) && typeof task.done === 'boolean') &&
+    entries(data.tasks, (task) => (!task.start || (validClock(task.start) && Number(task.start.slice(0,2))*60 + Number(task.start.slice(3)) + task.minutes <= 1440)) && filled(task.title) && validDate(task.date) && validInt(task.minutes, 1, 1440) && typeof task.done === 'boolean') &&
     entries(data.notes, (note) => filled(note.title) && typeof note.done === 'boolean') &&
     entries(data.transactions, (item) => filled(item.title) && validDate(item.date) && ['income', 'expense'].includes(item.type) &&
       categories.includes(item.category) && validInt(item.amount, 1, 1e12)) &&

@@ -73,12 +73,13 @@ struct Root: View {
     @State private var day = Date()
     @State private var settings = false
     @State private var focus = false
-    let icons = ["dashboard":"sun.max","planner":"checklist","study":"graduationcap","calendar":"calendar","habits":"target","finance":"wallet.pass"]
+    let icons = ["dashboard":"sun.max","planner":"checklist","study":"graduationcap","calendar":"calendar","habits":"target"]
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
             List(store.plan.visible, selection: $selected) { tab in
                 NavigationLink(value: tab.key) { Label(Tab.names[tab.key]!, systemImage: icons[tab.key]!) }
             }.navigationTitle("روال")
+            .safeAreaInset(edge:.top) { Brand() }
         } detail: {
             NavigationStack {
                 Group {
@@ -87,7 +88,6 @@ struct Root: View {
                     case "calendar": YearScreen(day: $day)
                     case "planner": WeekScreen(day: $day)
                     case "habits": HabitsScreen(day: $day)
-                    case "finance": FinanceScreen(day: $day)
                     default: TodayScreen()
                     }
                 }
@@ -212,5 +212,14 @@ struct FocusScreen: View {
         var t = timer
         t.end = Int(Date().timeIntervalSince1970 * 1000) + t.remaining * 1000
         store.plan.timer = t
+    }
+}
+
+struct Brand: View {
+    var body: some View {
+        VStack {
+            Image("Brand").resizable().frame(width:40,height:40).clipShape(RoundedRectangle(cornerRadius:12))
+            Link("ساخته شده توسط محمد اشرفی",destination:URL(string:"https://github.com/ashrafim2006")!).font(.caption)
+        }.padding(6)
     }
 }

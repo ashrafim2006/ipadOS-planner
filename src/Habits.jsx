@@ -1,3 +1,4 @@
+import {weekDates, addDays, shortDate, persianParts} from "./data"
 import { useState } from 'react'
 import { Activity, Check, Grid2X2, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -41,7 +42,7 @@ export default function Habits({ data, today, update, toggleHabit }) {
   const [selected, setSelected] = useState(today)
   const [editing, setEditing] = useState(null)
   const month = monthInfo(selected)
-  const days = Array.from({ length: 31 }, (_, index) => month.days[index])
+  const days = month.days, week = weekDates(selected)
   const habits = data.habits.filter((habit) => applicable(habit, month.days).length)
   const todayKey = dateKey(today)
   const groups = weekNames.map((name, index) => {
@@ -61,6 +62,20 @@ export default function Habits({ data, today, update, toggleHabit }) {
       <button type="button" className="primary" onClick={() => setEditing({ start: todayKey })}><Plus size={20} /> عادت جدید</button>
     </PageHeader>
 
+
+    <section className="card section-card">
+      <div className="strip"><Period label={shortDate(week[0])+' تا '+shortDate(week[6])} previous={()=>setSelected(addDays(selected,-7))} next={()=>setSelected(addDays(selected,7))}/><button className="secondary" onClick={()=>setSelected(today)}>این هفته</button></div>
+      {data.habits.filter(h=>h.start<=dateKey(week[6])).map(h=><article className="habitWeek" key={h.id}>
+        <button className="strip" onClick={()=>setEditing(h)}>{h.emoji} {h.title} <Pencil size={15}/><small>{fa(habitCount(data,h,month.days))} از {fa(h.target)} روز ماه</small></button>
+        <div className="seven">{week.map(d=>{
+          const k=dateKey(d), checked=Boolean(habitDone(data,h.id,k))
+          return <button key={k} aria-label={h.title+' '+shortDate(d)} aria-current={k===todayKey?'date':undefined} aria-pressed={checked} disabled={k<h.start||k>todayKey} onClick={()=>toggleHabit(h.id,k)}>
+            <small>{initials[dayIndex(d)]} {fa(persianParts(d).day)}</small>{checked?<Check size={20}/>:<span>○</span>}
+          </button>
+        })}</div>
+      </article>)}
+      <button className="secondary" onClick={()=>setEditing({start:todayKey})}><Plus size={18}/>افزودن عادت</button>
+    </section>
     <div className="analytics-grid">
       <section className="card section-card">
         <CardHeading title="نمودار پیشرفت روزانه" detail="درصد عادت‌های انجام‌شده در هر روز" icon={Activity} />
@@ -69,7 +84,7 @@ export default function Habits({ data, today, update, toggleHabit }) {
             <AreaChart data={daily} margin={{ left: 0, right: 12, top: 10, bottom: 0 }}>
               <defs><linearGradient id="habit-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d38ee0" stopOpacity=".55" /><stop offset="100%" stopColor="#d38ee0" stopOpacity=".03" /></linearGradient></defs>
               <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-              <XAxis reversed dataKey="day" ticks={[1, 5, 10, 15, 20, 25, 31]} tickFormatter={fa} tick={axisStyle} axisLine={false} tickLine={false} />
+              <XAxis reversed dataKey="day" ticks={[1, 5, 10, 15, 20, 25, days.length]} tickFormatter={fa} tick={axisStyle} axisLine={false} tickLine={false} />
               <YAxis orientation="right" width={48} domain={[0, 100]} tickFormatter={percent} tick={axisStyle} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={(day) => 'روز ' + fa(day)} formatter={(value) => [percent(value), 'پیشرفت']} contentStyle={tooltipStyle} />
               <Area type="monotone" dataKey="progress" stroke="#ad73cf" strokeWidth={3} fill="url(#habit-area-fill)" isAnimationActive={false} />
@@ -78,7 +93,7 @@ export default function Habits({ data, today, update, toggleHabit }) {
         </div>
       </section>
       <section className="card section-card">
-        <CardHeading title="پیشرفت هفتگی" icon={Target} />
+        <CardHeading title="بازه‌های هفت‌روزه از ابتدای ماه" icon={Target} />
         <div className="weekly-rings">{groups.map(({ name, done, total }, index) => <div key={name}>
           <Ring value={completion(done, total)} color={palette[index]} size={63} />
           <span>{name}</span><small>{fa(done)} از {fa(total)}</small>
@@ -86,44 +101,11 @@ export default function Habits({ data, today, update, toggleHabit }) {
       </section>
     </div>
 
-    <section className="card section-card matrix-card">
-      <CardHeading title="جدول عادت‌های روزانه" detail="جدول را افقی پیمایش کن تا همه روزها را ببینی." icon={Grid2X2} />
-      {habits.length === 0 ? <Empty>برای این ماه عادتی ثبت نشده است.</Empty> :
-        <div className="matrix-scroll" tabIndex={0} aria-label="جدول قابل پیمایش عادت‌ها">
-          <table className="matrix">
-            <thead>
-              <tr><th className="habit-column" scope="col" rowSpan={2}>عادت</th>
-                {groups.map(({ name }, index) => <th className="week-heading" scope="colgroup" key={name} colSpan={index === 4 ? 3 : 7} style={{ '--week': palette[index] }}>{name}</th>)}
-                <th scope="col" className="progress-column" rowSpan={2}>پیشرفت</th></tr>
-              <tr>{days.map((date, index) => <th scope="col" className={date && dateKey(date) === todayKey ? 'matrix-today' : ''} key={index} style={{ '--week': palette[Math.floor(index / 7)] }}>
-                {fa(index + 1)}<small>{date ? initials[dayIndex(date)] : '–'}</small>
-              </th>)}</tr>
-            </thead>
-            <tbody>{habits.map((habit) => {
-              const count = habitCount(data, habit, month.days)
-              const target = habit.target
-              return <tr key={habit.id}>
-                <th scope="row" className="habit-column"><button type="button" className="habit-edit" onClick={() => setEditing(habit)} aria-label={'ویرایش ' + habit.title}>
-                  <span>{habit.emoji}</span><span><strong>{habit.title}</strong><small>هدف {fa(habit.target)} روز</small></span><Pencil size={14} />
-                </button></th>
-                {days.map((date, index) => {
-                  const key = date && dateKey(date)
-                  const checked = key && habitDone(data, habit.id, key)
-                  return <td key={index} style={{ '--week': palette[Math.floor(index / 7)] }}>
-                    <button type="button" className={'matrix-check' + (checked ? ' marked' : '')} disabled={!key || key < habit.start}
-                      aria-label={habit.title + '، روز ' + fa(index + 1)} aria-pressed={Boolean(checked)} onClick={() => toggleHabit(habit.id, key)}><Check size={16} /></button>
-                  </td>
-                })}
-                <td className="progress-column"><div className="habit-progress"><span style={{ width: Math.min(100, completion(count, target)) + '%' }} /></div><small>{fa(count)} از {fa(target)}</small></td>
-              </tr>
-            })}</tbody>
-          </table>
-        </div>}
-    </section>
     {editing && <HabitForm habit={editing} close={() => setEditing(null)} save={(habit) => {
       update((state) => ({
-        ...state, habits: habit.id ? state.habits.map((item) => item.id === habit.id ? habit : item) : [...state.habits, { ...habit, id: id() }],
+        ...state, habits: habit.id ? state.habits.map((item) => item.id === habit.id ? habit : item) : [{ ...habit, id: id() }, ...state.habits],
       }))
+      if (!habit.id) setSelected(today)
       setEditing(null)
     }} remove={(habitId) => {
       update((state) => {

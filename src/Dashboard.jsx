@@ -13,7 +13,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate, 
   const progress = monthlyProgress(data, month)
   const rate = completion(progress.done, progress.total)
   const { current, best } = streaks(data, today)
-  const { income, savings } = finances(data, month)
+
   const dates = weekDates(today).map(dateKey)
   const focus = data.sessions.filter((session) => dates.includes(session.date)).reduce((sum, session) => sum + session.minutes, 0)
   const tasks = data.tasks.filter((task) => task.date === key)
@@ -26,7 +26,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate, 
       detail: item.mode === 'fixed' ? persianClock(item.start) + ' تا ' + persianClock(item.end) : fa(item.minutes) + ' دقیقه شناور',
       toggle: () => update(toggleLesson(item.id, key)),
     })),
-    ...tasks.map((task) => ({ ...task, detail: fa(task.minutes) + ' دقیقه', icon: ListTodo, toggle: () => update((state) => ({
+    ...tasks.map((task) => ({ ...task, detail: (task.start ? persianClock(task.start) + " · " : "") + fa(task.minutes) + ' دقیقه', icon: ListTodo, toggle: () => update((state) => ({
       ...state, tasks: state.tasks.map((item) => item.id === task.id ? { ...item, done: !item.done } : item),
     })) })),
     ...habits.map((habit) => ({ ...habit, done: habitDone(data, habit.id, key), detail: 'عادت روزانه', toggle: () => toggleHabit(habit.id, key) })),
@@ -57,7 +57,7 @@ export default function Dashboard({ data, today, update, toggleHabit, navigate, 
       <Metric title="تداوم فعلی" value={fa(current)} unit="روز" detail="انجام عادت در روزهای پیاپی" icon={Flame} tone="peach" />
       <Metric title="بیشترین تداوم" value={fa(best)} unit="روز" detail="رکورد انجام عادت‌ها" icon={Trophy} tone="lilac" />
       <Metric title="تمرکز این هفته" value={fa(focus / 60)} unit="ساعت" detail="زمان ثبت‌شده با تایمر" icon={Clock3} tone="blue" />
-      {visibleTabs.includes('finance') && <Metric title="نرخ پس‌انداز" value={income ? percent(savings / income * 100) : '—'} detail="سهم پس‌انداز از درآمد ماه" icon={Wallet} tone="mint" />}
+
     </section>
 
     <div className="dashboard-grid">

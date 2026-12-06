@@ -426,3 +426,29 @@ button.date-pill { min-height: 44px; }
   input:not([type=checkbox]), textarea, select { font-size: max(16px, 1rem) !important; }
   .bottom-nav button { font-size: .76rem; }
 }
+
+.credit{display:block;color:var(--muted);font-size:.74rem;margin:4px 0 10px}
+.strip{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;min-height:44px}
+.habitWeek{border-top:1px solid var(--border);padding:.65rem 0}
+.habitWeek small{font-size:.74rem}
+.seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,1vw,10px)}
+.seven button{display:grid;place-items:center;border-radius:13px;background:var(--input);height:58px;padding:0}
+.seven button[aria-current]{outline:2px solid var(--primary);outline-offset:-2px}
+.seven button[aria-pressed=true]{background:#28664f;color:white}
+.seven button:disabled{opacity:.45}
+.axis{overflow:auto;margin:18px 0;border-radius:14px;background:var(--input);padding:10px;max-width:100%}
+.axis small{position:absolute;height:100%;border-left:1px solid var(--border);padding-left:5px;color:var(--muted)}
+.slot{position:absolute;background:var(--soft-primary);border-radius:10px;padding:7px;font-size:.73rem;text-align:left}
+.slot b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem}
+.slot:after{content:'';position:absolute;bottom:0;left:0;width:var(--duration);height:4px;background:var(--ink);border-radius:5px}
+summary{cursor:pointer;padding:12px;color:var(--primary)}
+.planner-scroll .planner-days{display:block;min-width:0;width:100%}
+.planner-days .planner-day,.planner-day .planner-tasks{min-height:0;width:100%}
+.planner-day .planner-task{display:flex;align-items:center;gap:12px;padding:10px}
+.planner-task>div{flex:1;min-width:0;text-align:start}
+.planner-task .entry-title{font-size:1rem;text-align:start}
+.planner-task .icon-btn,.planner-task .check-btn{min-width:44px;min-height:44px;position:static}
+.section-card{min-width:0}
+.metrics{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+
+.collapsed .sidebar .credit{display:none}.planner-task .check-button{min-width:44px;min-height:44px}

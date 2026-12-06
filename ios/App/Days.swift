@@ -23,23 +23,30 @@ struct Items: View {
     var date: String?
     @State private var title = ""
     @State private var minutes = 30
+    @State private var timed = false
+    @State private var start = Date()
+    var offset:Int { persian.component(.hour,from:start)*60 + persian.component(.minute,from:start) }
     var body: some View {
         Section(date == nil ? "یادداشت‌ها" : "کارها") {
             ForEach($items) { $item in
                 if item.date == date {
-                    Toggle(item.title + (item.minutes.map { " · \(number($0)) دقیقه" } ?? ""), isOn: $item.done)
+                    Toggle((item.start?.isEmpty == false ? timeLabel(item.start ?? "")+" · " : "") + item.title + (item.minutes.map { " · \(number($0)) دقیقه" } ?? ""), isOn: $item.done)
                         .swipeActions { Button("حذف", role:.destructive) { let id = item.id; items.removeAll { $0.id == id } } }
                 }
             }
             TextField("عنوان جدید",text:$title)
             if !title.trimmingCharacters(in:.whitespaces).isEmpty {
                 if date != nil {
+                    Toggle("ساعت مشخص",isOn:$timed)
+                    if timed { DatePicker("شروع",selection:$start,displayedComponents:.hourAndMinute)
+                        if minutes > 1440-offset { Text("پایان باید در همین روز باشد.") }
+                    }
                     LabeledContent("دقیقه") { TextField("مدت",value:$minutes,format:.number).keyboardType(.numberPad) }
                 }
                 Button("افزودن") {
-                    items.append(Item(title:title,date:date,minutes:date == nil ? nil : minutes))
+                    items.append(Item(title:title,date:date,minutes:date == nil ? nil : minutes,start:timed ? clock(offset) : nil))
                     title = ""
-                }.disabled(!(1...1440).contains(minutes))
+                }.disabled(!(1...1440).contains(minutes) || (timed && minutes > 1440-offset))
             }
         }
     }
@@ -56,7 +63,9 @@ struct WeekScreen: View {
         let week = Binding(get:{ store.plan.weeks[key(start)] ?? Week() },set:{ store.plan.weeks[key(start)] = $0 })
         Form {
             DayPicker(day:$day)
-            Section("این هفته") {
+            WeekStrip(day:$day)
+            Axis(day:day)
+            DisclosureGroup("هدف و گزارش هفته") {
                 TextField("تمرکز",text:week.focus)
                 TextField("پاداش",text:week.reward)
                 TextField("جمله انگیزشی",text:week.quote)
@@ -160,6 +169,8 @@ struct StudyScreen: View {
     var body: some View {
         Form {
             DayPicker(day:$day)
+            WeekStrip(day:$day)
+            Axis(day:day)
             ShareLink("اشتراک برنامه درسی روز",item:summary)
             Lessons(day:day)
             Items(items:$store.plan.tasks,date:key(day))

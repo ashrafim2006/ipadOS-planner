@@ -1,6 +1,6 @@
 import { addDays, dateKey, fromKey, minutesLabel } from './data.js'
 
-export const tabKeys = ['dashboard', 'habits', 'planner', 'finance', 'study', 'calendar']
+export const tabKeys = ['dashboard', 'habits', 'planner', 'study', 'calendar']
 export const defaultTabs = () => tabKeys.map((key) => ({ key, enabled: true }))
 export const studyDuration = (item) => item.mode === 'fixed' ? clockMinutes(item.end) - clockMinutes(item.start) : item.minutes
 export const clockMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))

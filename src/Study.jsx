@@ -1,3 +1,4 @@
+import Timeline from './Timeline'
 import { toggleLesson } from './studyData'
 import { useState } from 'react'
 import { BookOpen, CalendarDays, Download, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -119,7 +120,7 @@ export default function Study({ data, today, calendarDay: day, setCalendarDay: s
     <section className="card section-card study-panel">
       <CardHeading title="خط زمانی روز" detail={entries.length ? minutesLabel(entries.reduce((sum, item) => sum + studyDuration(item), 0)) + ' برنامه‌ریزی شده' : ''} icon={CalendarDays} />
       {overlap && <p className="error">ساعت بعضی از برنامه‌های این روز با هم هم‌پوشانی دارد.</p>}
-      {fixed.length ? <ol className="study-list timeline">{fixed.map(entry)}</ol> : <Empty>برای این روز کلاس یا بازهٔ ثابت ثبت نشده است.</Empty>}
+      <Timeline data={data} day={key} visibleTabs={visibleTabs}/>{fixed.length ? <ol className="study-list">{fixed.map(entry)}</ol> : <Empty>برای این روز کلاس یا بازهٔ ثابت ثبت نشده است.</Empty>}
     </section>
     <section className="card section-card study-panel">
       <CardHeading title="مطالعهٔ شناور" icon={BookOpen} />

@@ -1,3 +1,5 @@
+import Timeline from './Timeline'
+import {clockMinutes,persianClock} from './studyData'
 import { useState } from 'react'
 import { BarChart3, CalendarDays, Gift, Plus, Quote, Target, Trash2 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -12,10 +14,11 @@ const fields = [
 const blanks = { focus: '', reward: '', quote: '' }
 
 export function TaskForm({ date, save, close }) {
-  const [title, setTitle] = useState('')
-  const [minutes, setMinutes] = useState('')
+  const [title, setTitle] = useState(date.task?.title ?? '')
+  const [minutes, setMinutes] = useState(String(date.task?.minutes ?? 30))
+  const [start,setStart]=useState(date.task?.start ?? '')
   const [error, setError] = useState('')
-  return <Modal title={'کار جدید برای ' + date.name} onClose={close}>
+  return <Modal title={'کار برای ' + date.name} onClose={close}>
     <form className="form-grid" onSubmit={(event) => {
       event.preventDefault()
       const duration = parseInteger(minutes, 1, 1440)
@@ -23,18 +26,19 @@ export function TaskForm({ date, save, close }) {
         setError('عنوان کار را وارد کن و زمان را به‌صورت عدد صحیح بین ۱ تا ۱۴۴۰ دقیقه بنویس.')
         return
       }
-      save({ title: title.trim(), minutes: duration, date: date.key, id: id(), done: false })
+      if(start && clockMinutes(start)+duration>1440) return setError('پایان کار باید در همین روز باشد.')
+      save({ start, title: title.trim(), minutes: duration, date: date.key, id: date.task?.id ?? id(), done: date.task?.done ?? false })
     }}>
       <label>عنوان کار<input required autoFocus maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="مثل مرور یادداشت‌ها" /></label>
-      <label>زمان تخمینی به دقیقه<input required inputMode="numeric" value={minutes} onChange={(event) => setMinutes(event.target.value)} placeholder="۲۵" /></label>
+      <label>شروع (اختیاری)<input type="time" value={start} onChange={e=>setStart(e.target.value)}/></label><label>زمان تخمینی به دقیقه<input required inputMode="numeric" value={minutes} onChange={(event) => setMinutes(event.target.value)} placeholder="۲۵" /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="primary" type="submit"><Plus size={19} /> افزودن کار</button>
     </form>
   </Modal>
 }
 
-export default function Planner({ data, today, update }) {
-  const [selected, setSelected] = useState(today)
+export default function Planner({ data, today, update, visibleTabs, calendarDay:selected,setCalendarDay:setSelected }) {
+
   const [adding, setAdding] = useState(null)
   const dates = weekDates(selected)
   const key = dateKey(dates[0])
@@ -53,7 +57,7 @@ export default function Planner({ data, today, update }) {
       <Period label={shortDate(dates[0]) + ' تا ' + shortDate(dates[6])}
         previous={() => setSelected(addDays(selected, -7))} next={() => setSelected(addDays(selected, 7))} />
     </PageHeader>
-    <div className="weekly-focus">
+    <details><summary>تمرکز و پاداش هفته</summary><div className="weekly-focus">
       {fields.map(({ key: field, title, placeholder, icon: Icon, tone }) => <label className="card focus-field" key={field}>
         <span className={'metric-icon ' + tone}><Icon size={20} /></span>
         <span><strong>{title}</strong><textarea rows={2} maxLength={220} placeholder={placeholder} value={summary[field]}
@@ -64,11 +68,13 @@ export default function Planner({ data, today, update }) {
       </label>)}
     </div>
 
-    <section className="card section-card">
+    </details><section className="card section-card">
       <CardHeading title="کارهای هفته" detail="شنبه تا جمعه" icon={CalendarDays} />
+      <div className="seven">{days.map((d,i)=><button key={d.key} aria-label={d.name} aria-pressed={d.key===dateKey(selected)} onClick={()=>setSelected(dates[i])}>{d.initial}<b>{fa(d.number)}</b></button>)}</div>
+      <Timeline data={data} day={dateKey(selected)} visibleTabs={visibleTabs}/>
       <div className="planner-scroll" tabIndex={0} aria-label="برنامه هفتگی قابل پیمایش">
         <div className="planner-days">
-          {days.map((day) => <article className={'planner-day' + (day.key === dateKey(today) ? ' current-day' : '')} key={day.key}>
+          {days.filter(d=>d.key===dateKey(selected)).map((day) => <article className={'planner-day' + (day.key === dateKey(today) ? ' current-day' : '')} key={day.key}>
             <div className="planner-day-title"><div><strong>{day.name}</strong><span>{fa(day.number)}</span></div>
               <button type="button" className="icon-btn" onClick={() => setAdding(day)} aria-label={'افزودن کار برای ' + day.name}><Plus size={18} /></button>
             </div>
@@ -78,7 +84,7 @@ export default function Planner({ data, today, update }) {
                 <CheckButton label={task.title} checked={task.done} onClick={() => update((state) => ({
                   ...state, tasks: state.tasks.map((item) => item.id === task.id ? { ...item, done: !item.done } : item),
                 }))} />
-                <div><span className="entry-title">{task.title}</span><small>{fa(task.minutes)} دقیقه</small></div>
+                <div><button className="entry-title" onClick={()=>setAdding({...day,task})}>{task.title} ✎</button><small>{task.start ? persianClock(task.start)+' · ' : ''}{fa(task.minutes)} دقیقه</small></div>
                 <button className="icon-btn subtle" type="button" aria-label={'حذف ' + task.title} onClick={() => update((state) => ({
                   ...state, tasks: state.tasks.filter((item) => item.id !== task.id),
                 }))}><Trash2 size={15} /></button>
@@ -106,7 +112,7 @@ export default function Planner({ data, today, update }) {
       </div>
     </section>
     {adding && <TaskForm date={adding} close={() => setAdding(null)} save={(task) => {
-      update((state) => ({ ...state, tasks: [...state.tasks, task] }))
+      update((state) => ({ ...state, tasks: adding.task ? state.tasks.map(t=>t.id===task.id?task:t) : [...state.tasks, task] }))
       setAdding(null)
     }} />}
   </>
